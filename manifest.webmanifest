@@ -1,0 +1,136 @@
+{
+  "id": "./?edition=dbs",
+  "name": "GlassPro Suite — Dream Builder edition",
+  "short_name": "GlassPro DBS",
+  "description": "Design, cutting lists and client quotes for aluminium windows and doors, glass showers, partitions, balustrades and automated garage doors. Works offline.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#0b2545",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "GlassPro Windows & Doors",
+      "short_name": "Windows",
+      "url": "windows.html",
+      "icons": [
+        {
+          "src": "icons/sc-windows.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "GlassPro Shower",
+      "short_name": "Shower",
+      "url": "shower.html",
+      "icons": [
+        {
+          "src": "icons/sc-shower.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "GlassPro Partition",
+      "short_name": "Partition",
+      "url": "partition.html",
+      "icons": [
+        {
+          "src": "icons/sc-partition.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "GlassPro Balustrade",
+      "short_name": "Balustrade",
+      "url": "balustrade.html",
+      "icons": [
+        {
+          "src": "icons/sc-balustrade.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "GlassPro Garage Door",
+      "short_name": "Garage",
+      "url": "garage.html",
+      "icons": [
+        {
+          "src": "icons/sc-garage.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "GlassPro Driveway Gates",
+      "short_name": "Gates",
+      "url": "gates.html",
+      "icons": [
+        {
+          "src": "icons/sc-gates.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "GlassPro Pergola",
+      "short_name": "Pergola",
+      "url": "pergola.html",
+      "icons": [
+        {
+          "src": "icons/sc-pergola.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "GlassPro Manual Design",
+      "short_name": "Design",
+      "url": "design.html",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
