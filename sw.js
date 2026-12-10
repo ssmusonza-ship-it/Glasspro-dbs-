@@ -1,5 +1,5 @@
 /* GlassPro Suite offline worker. Bump VERSION whenever you upload changed files. */
-const VERSION = 'glasspro-dbs-v1.84.0';
+const VERSION = 'glasspro-dbs-v1.85.0';
 const CORE = [
   './', 'index.html', 'shower.html', 'framed.html', 'partition.html', 'balustrade.html', 'garage.html', 'gates.html', 'pergola.html', 'design.html', 'windows.html', 'erp.html', 'privacy.html',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
