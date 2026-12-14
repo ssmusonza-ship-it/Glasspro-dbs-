@@ -1,20 +1,32 @@
-/* GlassPro Suite offline worker. Bump VERSION whenever you upload changed files. */
-const VERSION = 'glasspro-dbs-v1.86.3';
+/* GlassPro Suite offline worker. Bump VERSION whenever you upload changed files.
+   v1.86.4: online = always the newest files (network first, HTTP cache bypassed); offline = the saved copy.
+   An older copy on the phone is replaced and open pages reload once, so updates show on the first open. */
+const VERSION = 'glasspro-dbs-v1.86.4';
 const CORE = [
   './', 'index.html', 'shower.html', 'framed.html', 'partition.html', 'balustrade.html', 'garage.html', 'gates.html', 'pergola.html', 'design.html', 'windows.html', 'erp.html', 'privacy.html',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
   'icons/sc-shower.png', 'icons/sc-partition.png', 'icons/sc-balustrade.png', 'icons/sc-garage.png', 'icons/sc-gates.png', 'icons/sc-pergola.png', 'icons/sc-windows.png'
 ];
 const FONTS = 'glasspro-fonts';
+const WAIT_MS = 8000;   // slow line: after this, use the saved copy and keep downloading in the background
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all(CORE.map(u =>
+    fetch(new Request(u, { cache: 'reload' })).then(r => { if (r.ok) return c.put(u, r); }).catch(() => {})
+  ))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(k => k !== VERSION && k !== FONTS).map(k => caches.delete(k))
-  )).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    const hadOld = keys.some(k => k !== VERSION && k !== FONTS);
+    await Promise.all(keys.filter(k => k !== VERSION && k !== FONTS).map(k => caches.delete(k)));
+    await self.clients.claim();
+    if (hadOld) {   // pages still showing the old version: reload them once
+      const cl = await self.clients.matchAll({ type: 'window' });
+      cl.forEach(c => { try { c.navigate(c.url); } catch (err) {} });
+    }
+  })());
 });
 
 self.addEventListener('fetch', e => {
@@ -35,14 +47,20 @@ self.addEventListener('fetch', e => {
 
   if (url.origin !== self.location.origin) return;
 
-  // App files: answer from the cache at once, refresh it in the background when online
+  // App files: newest from the network when online, the saved copy when offline or very slow
   e.respondWith(caches.open(VERSION).then(async c => {
+    const net = fetch(req, { cache: 'no-cache' }).then(res => {
+      if (res.ok) { const k = new URL(req.url); k.search = ''; c.put(k.href, res.clone()); }
+      return res;
+    }).catch(() => null);
+    const timer = new Promise(r => setTimeout(() => r('slow'), WAIT_MS));
+    const first = await Promise.race([net, timer]);
+    if (first && first !== 'slow') return first;
     const hit = await c.match(req, { ignoreSearch: true });
-    const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => null);
     if (hit) { e.waitUntil(net); return hit; }
     const res = await net;
     if (res) return res;
-    if (req.mode === 'navigate') return c.match('index.html');
+    if (req.mode === 'navigate') { const ix = await c.match('index.html'); if (ix) return ix; }
     return new Response('Offline', { status: 503, statusText: 'Offline' });
   }));
 });
