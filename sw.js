@@ -19,8 +19,9 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    const hadOld = keys.some(k => k !== VERSION && k !== FONTS);
-    await Promise.all(keys.filter(k => k !== VERSION && k !== FONTS).map(k => caches.delete(k)));
+    const mine = k => k !== VERSION && k.indexOf('glasspro-dbs-') === 0;   // only this edition's old copies (several editions can share one web address)
+    const hadOld = keys.some(mine);
+    await Promise.all(keys.filter(mine).map(k => caches.delete(k)));
     await self.clients.claim();
     if (hadOld) {   // pages still showing the old version: reload them once
       const cl = await self.clients.matchAll({ type: 'window' });
