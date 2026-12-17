@@ -1,7 +1,7 @@
 /* GlassPro Suite offline worker. Bump VERSION whenever you upload changed files.
    v1.86.4: online = always the newest files (network first, HTTP cache bypassed); offline = the saved copy.
    An older copy on the phone is replaced and open pages reload once, so updates show on the first open. */
-const VERSION = 'glasspro-dbs-v1.92.0';
+const VERSION = 'glasspro-dbs-v1.93.0';
 const CORE = [
   './', 'index.html', 'shower.html', 'framed.html', 'partition.html', 'balustrade.html', 'garage.html', 'gates.html', 'pergola.html', 'design.html', 'windows.html', 'erp.html', 'privacy.html',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png',
