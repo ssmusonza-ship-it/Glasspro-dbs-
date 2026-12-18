@@ -1,7 +1,7 @@
 /* GlassPro Suite offline worker. Bump VERSION whenever you upload changed files.
    v1.86.4: online = always the newest files (network first, HTTP cache bypassed); offline = the saved copy.
    An older copy on the phone is replaced and open pages reload once, so updates show on the first open. */
-const VERSION = 'glasspro-kal-v1.104.0';
+const VERSION = 'glasspro-kal-v1.105.0';
 const CORE = [
   './', 'index.html', 'windows.html', 'shower.html', 'garage.html', 'privacy.html', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/kal-logo.jpg', 'icons/maskable-512.png', 'icons/sc-garage.png', 'icons/sc-shower.png', 'icons/sc-windows.png'
 ];
