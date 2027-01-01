@@ -49,11 +49,11 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const money=v=>(r2(v)<0?'-':'')+'US$'+Math.abs(r2(v)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 $('#lg').src='data:image/jpeg;base64,'+IMG.logo.b;
 /* ---------- products and prices ---------- */
-const LV={S:['GlassPro Silver','silver','quotations and bill of materials'],G:['GlassPro Gold','gold','quotations, bill of materials and cutting lists'],P:['GlassPro Platinum','plat','everything in Gold, multi-user, up to 4 users']},lvl=p=>p.level||(p.multi?'P':'G');
+const LV={S:['GlassPro Silver','silver','quotations only'],G:['GlassPro Gold','gold','quotations and bill of materials'],P:['GlassPro Platinum','plat','quotations, bill of materials, cutting lists, drawings, job cards and CNC files, up to 4 users']},lvl=p=>p.level||(p.multi?'P':'G');
 const OPT=[['S','Shower'],['P','Partition'],['B','Balustrade'],['G','Garage Door'],['V','Driveway Gates'],['R','Pergola']];
 const PRICE_ROWS=[['silver','GlassPro Silver'],['gold','GlassPro Gold'],['plat','GlassPro Platinum, up to 4 users'],['opt','Each optional system'],['six','All six optional systems (most charged for optional systems)'],['erp','GlassPro ERP'],['extra','Each extra device or user']];
 const DEF={id:'settings',company:'Dreamit Enterprises PL',addr:'4175 Sandton, Haydon, Westgate, Harare',phone:'+263 778 098 715 | +263 715 480 276',email:'ssmusonza@gmail.com',person:'Simon Simbarashe Musonza',bank:'Cybertec Bank Limited',branch:'Avondale',accName:'Dreamit Enterprises PL',accNo:'',eco:'0778098715',vat:0,valid:14,payDays:7,grace:3,
- price:{silver:[18,180],gold:[30,300],plat:[45,400],opt:[5,50],six:[15,150],erp:[20,200],extra:[5,50],brand:100,server:100,install:30,cnc:200,rev:2},
+ price:{silver:[18,180],gold:[30,300],plat:[70,700],opt:[5,50],six:[15,150],erp:[20,200],extra:[5,50],brand:100,server:100,install:30,cnc:200,rev:3},
  terms:'Payment is in advance. The licence key is sent once payment is received.\nEach key works on one device and is valid for the period paid. Monthly keys have 3 days\' grace.\nSupport and updates are included while the licence is active.\nGlassPro may not be copied, shared or resold.'};
 const KINDS=['client','doc','payment','lic','meta'];
 let DB={};KINDS.forEach(k=>DB[k]=[]);let S=clone(DEF);
@@ -68,7 +68,7 @@ function put(kind,rec){if(!rec.id)rec.id=uid();const a=DB[kind],i=a.findIndex(x=
 function drop(kind,id){const r=by(kind,id);if(!r)return;DB[kind]=DB[kind].filter(x=>x.id!==id);write(kind,r,true)}
 const saveS=()=>{S.id='settings';write('meta',S)};
 addEventListener('beforeunload',e=>{if(pending>0){e.preventDefault();e.returnValue=''}});
-const mergeS=m=>{const o=(m&&m.price)||{},x=o.main&&!o.gold?{gold:o.main,plat:[0,1].map(i=>num(o.main[i])+num((o.multi||[15,150])[i]))}:{};const r={...clone(DEF),...m,price:{...clone(DEF.price),...o,...x}};if(o.silver&&!(o.rev>=2)){if(r.price.cnc===100)r.price.cnc=200;if(r.price.plat&&+r.price.plat[1]===450)r.price.plat=[r.price.plat[0],400];r.price.rev=2}return r};
+const mergeS=m=>{const o=(m&&m.price)||{},x=o.main&&!o.gold?{gold:o.main,plat:[0,1].map(i=>num(o.main[i])+num((o.multi||[15,150])[i]))}:{};const r={...clone(DEF),...m,price:{...clone(DEF.price),...o,...x}};if(o.silver&&!(o.rev>=3)){if(r.price.cnc===100)r.price.cnc=200;const q=r.price.plat;if(q&&+q[0]===45&&(+q[1]===450||+q[1]===400))r.price.plat=[70,700];r.price.rev=3}return r};
 async function load(){
   if(!window.claude||!claude.use){try{const d=JSON.parse(localStorage.getItem(LK));if(d){Object.assign(DB,d.DB);S=mergeS(d.S)}}catch(e){}return true}
   try{const lim=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(Error('timeout')),ms))]);

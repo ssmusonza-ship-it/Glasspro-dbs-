@@ -1,5 +1,5 @@
 /* GlassPro Business Manager offline worker. Newest files when online, the saved copy when offline. Bump VERSION with every change. */
-const VERSION='gpbm-v1.0.6',CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','maskable-512.png'];
+const VERSION='gpbm-v1.0.7',CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','maskable-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('gpbm-')&&x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
