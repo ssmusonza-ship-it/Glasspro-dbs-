@@ -403,8 +403,13 @@ function ruleOps(r,L){const x=num(r.x),y=num(r.y),d=num(r.d),l=num(r.l),w=num(r.
  else{const s=num(r.s);if(!(s>0))return null;const a=x,b=L-x;if(b<a)X=[L/2];else{const m=Math.max(1,Math.ceil((b-a)/s));X=Array.from({length:m+1},(_,i)=>a+(b-a)*i/m)}}
  return X.map(v=>({what:r.what||(r.op==='drill'?'Hole':'Slot'),op:r.op,x:v,y,d,l,w,z:r.z||'through wall',out:v<0||v>L}))}
 const forCode=(r,c)=>r.code==='*'||r.code===c.code;
+/* end milling on butt-jointed frame, mullion and rail ends: 15 mm, LS 40 20 mm */
+function endMill(c){if(!/^(NK|G\/F|P\/(FT|GB|PD6)|V[\/_]F|Termil|Tefe|Tesa|LS 40 (Frame|Mullion|Sash)|Glazing Bar)/i.test(c.code))return[];
+ if(!/mullion|transom|rail|head|sill|cill/i.test(c.note)||/bead|rod|adaptor|track|filler|louvre|cover|split|jambs|stiles \(|^stiles|interlock/i.test(c.note.replace(/\((between|on) [^)]*\)/g,'')))return[];
+ const d=/^LS ?40/i.test(c.code)?20:15,a=String(c.angle).split('/').map(v=>v.trim()),op=(x,end)=>({what:'End mill '+end,op:'endmill',x,y:0,d,z:d+' mm',out:false});
+ if(a[0]==='90'&&a[1]==='90')return[op(0,'start'),op(c.len,'far end')];if(a.includes('90'))return[op(0,'square (90°) end')];return[]}
 function machining(){const out=[],bad=new Set(),off=[];
- cuts().forEach(c=>{const ops=[];rules.forEach((r,i)=>{if(!forCode(r,c))return;const o=ruleOps(r,c.len);if(!o){bad.add(i+1);return}o.forEach(q=>{if(q.out)off.push(c.code+' '+c.len+' mm (rule '+(i+1)+')');else ops.push(q)})});
+ cuts().forEach(c=>{const ops=endMill(c);rules.forEach((r,i)=>{if(!forCode(r,c))return;const o=ruleOps(r,c.len);if(!o){bad.add(i+1);return}o.forEach(q=>{if(q.out)off.push(c.code+' '+c.len+' mm (rule '+(i+1)+')');else ops.push(q)})});
   if(ops.length)out.push(Object.assign({},c,{ops:ops.sort((a,b)=>a.x-b.x),ref:(c.item?c.item+' ':'')+'#'+c.n}))});
  return{out,bad:[...bad],off:[...new Set(off)]}}
 
@@ -421,8 +426,8 @@ function barCSV(){const R=GPBAR.optimise(cfg()),rows=[['Profile','Finish','Stock
  R.groups.forEach(g=>{g.bars.forEach((b,i)=>b.pcs.forEach((p,j)=>rows.push([g.code,g.fin,g.bl,i+1,j+1,r1(p.len),p.src.angle,p.src.item,p.src.note+(p.part?' (part '+p.part+')':'')])));g.over.forEach(p=>rows.push([g.code,g.fin,g.bl,'LONGER THAN BAR','',p.len,p.angle||'',p.item||'',p.note||'']))});return csv(rows)}
 function machCSV(){const rows=[['Piece','Item','Profile','Length','Qty','Operation','Feature','X','Y','Diameter','Slot length','Slot width','Depth']];
  machining().out.forEach(p=>p.ops.forEach(o=>rows.push([p.ref,p.item,p.code,p.len,p.qty,o.op,o.what,r1(o.x),r1(o.y),o.op==='drill'?o.d:'',o.op==='slot'?o.l:'',o.op==='slot'?o.w:'',o.z])));return csv(rows)}
-function machDXF(){const D=Dxf();let y=0;machining().out.forEach(p=>{const H=Math.max(45,...p.ops.map(o=>o.y+(o.d||o.w)));D.box('OUTLINE',0,y,p.len,H);D.text(0,y+H+8,p.ref+' '+p.code+' L='+p.len+' QTY '+p.qty);
-  p.ops.forEach(o=>o.op==='drill'?D.circle('DRILL',o.x,y+o.y,o.d):D.box('MILL',o.x-o.l/2,y+o.y-o.w/2,o.l,o.w));y+=H+80});return D.end()}
+function machDXF(){const D=Dxf();let y=0;machining().out.forEach(p=>{const H=Math.max(45,...p.ops.map(o=>o.op==='endmill'?0:o.y+(o.d||o.w)));D.box('OUTLINE',0,y,p.len,H);D.text(0,y+H+8,p.ref+' '+p.code+' L='+p.len+' QTY '+p.qty);
+  p.ops.forEach(o=>o.op==='endmill'?D.box('ENDMILL',o.x===0?0:p.len-o.d,y,o.d,H):o.op==='drill'?D.circle('DRILL',o.x,y+o.y,o.d):D.box('MILL',o.x-o.l/2,y+o.y-o.w/2,o.l,o.w));y+=H+80});return D.end()}
 function panelDXF(){const D=Dxf();let y=0;const L=panels().filter(p=>!p.shaped),mats=[...new Set(L.map(p=>p.mat))];
  mats.forEach((m,mi)=>{const layer='MAT'+(mi+1);let x=0,rowH=0;D.text(0,y+20,layer+' '+m);y+=60;
   L.filter(p=>p.mat===m).forEach(p=>{for(let i=0;i<p.q;i++){if(x>0&&x+p.w>6000){x=0;y+=rowH+60;rowH=0}D.box(layer,x,y,p.w,p.h);D.text(x+10,y+10,p.code+' '+p.w+'x'+p.h);x+=p.w+60;rowH=Math.max(rowH,p.h)}});y+=rowH+120});return D.end()}
@@ -443,11 +448,13 @@ function ruleForm(){const codes=[...new Set(cuts().map(c=>c.code))];
 function machView(){if(!cuts().length)return '<p>No profile cuts yet. Add an item to the project first.</p>';const R=machining();
  let s=ruleForm();
  if(rules.length)s+=table(['Rule','Profile','Feature','Position','Size',''],rules.map((r,i)=>[i+1,h(r.code==='*'?'All':r.code),h(r.what||r.op),h(r.ref+' '+r.x+(r.ref==='every'?' @ '+r.s:''))+', Y '+h(r.y),r.op==='drill'?'Ø'+h(r.d):h(r.l)+' × '+h(r.w),'<button data-del="'+i+'">Remove</button>']));
- else return s+'<p>No machining yet. Add each hole and slot with the measurements from your hardware. The same rule is then applied to every matching piece.</p>';
+ else s+='<p>No holes or slots yet. Add each one with the measurements from your hardware; it is then applied to every matching piece.</p>';
+ s+='<p><b>End milling</b> is added automatically to butt-jointed ends: 15 mm deep, LS 40 20 mm. Cut lengths are not changed.</p>';
+ if(!R.out.length)return s;
  if(R.bad.length)s+='<div class="gc-w">Rule '+R.bad.join(', ')+' is missing a measurement, so it is not applied.</div>';
  if(R.off.length)s+='<div class="gc-w">Outside the piece, so left out: '+R.off.map(h).join('; ')+'.</div>';
  s+='<div class="gc-bar"><button data-a="mdxf">DXF for router</button><button data-a="mcsv">Machining CSV</button></div><p><b>X</b> runs along the piece from its start; <b>Y</b> is across the face. Confirm which end is the start, and test on an offcut.</p>';
- R.out.forEach(p=>{s+='<div class="gc-p"><b>'+h(p.ref)+' · '+h(p.code)+' · '+p.len+' mm · qty '+p.qty+'</b> <small>'+h(p.note)+'</small>'+table(['Feature','X','Y','Size','Depth','✓'],p.ops.map(o=>[h(o.what),r1(o.x),r1(o.y),o.op==='drill'?'Ø'+o.d:o.l+' × '+o.w,h(o.z),'']))+'</div>'});return s}
+ R.out.forEach(p=>{s+='<div class="gc-p"><b>'+h(p.ref)+' · '+h(p.code)+' · '+p.len+' mm · qty '+p.qty+'</b> <small>'+h(p.note)+'</small>'+table(['Feature','X','Y','Size','Depth','✓'],p.ops.map(o=>[h(o.what),r1(o.x),r1(o.y),o.op==='endmill'?'end':o.op==='drill'?'Ø'+o.d:o.l+' × '+o.w,h(o.z),'']))+'</div>'});return s}
 function panelView(){let L;try{L=panels()}catch(e){return '<p>Panel sizes could not be read in this system.</p>'}if(!L.length)return '<p>No glass or panels yet.</p>';
  return '<div class="gc-bar"><button data-a="pdxf">Panel DXF</button><button data-a="pcsv">Panel CSV</button></div><p>Finished sizes, as rectangles only. No holes, notches or ACP fold grooves. Toughened glass cannot be cut after toughening.</p>'+(L.some(p=>p.shaped)?'<div class="gc-w">Shaped or sloped pieces are marked and are <b>not</b> in the DXF.</div>':'')+table(['Code','Material','Width','Height','Qty'],L.map(p=>[h(p.code)+(p.shaped?' (shaped)':''),h(p.mat),p.w,p.h,p.q]))}
 
